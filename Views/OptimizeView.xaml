@@ -1,0 +1,440 @@
+<UserControl x:Class="PDFtools.Views.OptimizeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d"
+             d:DesignHeight="700" d:DesignWidth="760"
+             Background="#F2F4F8">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled">
+        <Grid Margin="28,24,28,24">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>  <!-- Header          -->
+                <RowDefinition Height="14"/>    <!-- spacer          -->
+                <RowDefinition Height="Auto"/>  <!-- Input card      -->
+                <RowDefinition Height="8"/>     <!-- spacer          -->
+                <RowDefinition Height="Auto"/>  <!-- Browse button   -->
+                <RowDefinition Height="14"/>    <!-- spacer          -->
+                <RowDefinition Height="Auto"/>  <!-- Options card    -->
+                <RowDefinition Height="14"/>    <!-- spacer          -->
+                <RowDefinition Height="Auto"/>  <!-- Output          -->
+                <RowDefinition Height="16"/>    <!-- spacer          -->
+                <RowDefinition Height="Auto"/>  <!-- Optimize btn    -->
+                <RowDefinition Height="12"/>    <!-- spacer          -->
+                <RowDefinition Height="Auto"/>  <!-- Results         -->
+            </Grid.RowDefinitions>
+
+            <!-- ── Header ── -->
+            <StackPanel Grid.Row="0">
+                <TextBlock Text="Optimizar PDF"
+                           FontSize="22" FontWeight="SemiBold" Foreground="#1B2A3B"/>
+                <TextBlock Text="Reduce el tamaño del archivo eliminando contenido innecesario"
+                           FontSize="13" Foreground="#5A7A90" Margin="0,4,0,0"/>
+            </StackPanel>
+
+            <!-- ── Input card ── -->
+            <Border Grid.Row="2"
+                    Background="White" CornerRadius="6"
+                    BorderBrush="#DDE3EA" BorderThickness="1"
+                    AllowDrop="True"
+                    Drop="Container_Drop"
+                    DragOver="Container_DragOver"
+                    DragLeave="Container_DragLeave">
+                <Grid>
+                    <!-- Drop zone (visible by default) -->
+                    <Border x:Name="InputDropZone"
+                            Margin="12" CornerRadius="4"
+                            BorderBrush="#C8D8E8" BorderThickness="2"
+                            Background="#FAFCFF">
+                        <StackPanel VerticalAlignment="Center"
+                                    HorizontalAlignment="Center"
+                                    Margin="0,22">
+                            <TextBlock Text="📄" FontSize="38"
+                                       HorizontalAlignment="Center"/>
+                            <TextBlock Text="Arrastra un PDF aquí"
+                                       FontSize="15" Foreground="#7A90A5"
+                                       HorizontalAlignment="Center"
+                                       Margin="0,10,0,3"/>
+                            <TextBlock Text="o usa el botón «Seleccionar PDF»"
+                                       FontSize="12" Foreground="#A0B4C4"
+                                       HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Selected file info (collapsed by default) -->
+                    <Grid x:Name="SelectedFilePanel"
+                          Visibility="Collapsed"
+                          Margin="16,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0"
+                                Width="46" Height="52"
+                                CornerRadius="4" Background="#E53935"
+                                Margin="0,0,14,0">
+                            <TextBlock Text="PDF" Foreground="White"
+                                       FontSize="12" FontWeight="Bold"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"/>
+                        </Border>
+
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock x:Name="SelectedFileName"
+                                       FontSize="14" FontWeight="SemiBold"
+                                       Foreground="#1B2A3B"
+                                       TextTrimming="CharacterEllipsis"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                <TextBlock x:Name="SelectedFilePages"
+                                           FontSize="12" Foreground="#6A8AA0"/>
+                                <TextBlock Text=" · " FontSize="12" Foreground="#6A8AA0"/>
+                                <TextBlock x:Name="SelectedFileSize"
+                                           FontSize="12" Foreground="#6A8AA0"/>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <Button Grid.Column="2"
+                                Style="{StaticResource IconButton}"
+                                Click="ClearFile_Click"
+                                ToolTip="Quitar archivo"
+                                Margin="10,0,2,0">
+                            <TextBlock Text="✕" FontSize="12" Foreground="#CC3333"/>
+                        </Button>
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <!-- ── Browse button ── -->
+            <Button Grid.Row="4"
+                    Style="{StaticResource PrimaryButton}"
+                    Click="SelectFile_Click"
+                    HorizontalAlignment="Left"
+                    Content="  Seleccionar PDF  "/>
+
+            <!-- ── Options card ── -->
+            <Border Grid.Row="6"
+                    Background="White" CornerRadius="6"
+                    BorderBrush="#DDE3EA" BorderThickness="1"
+                    Padding="20,16">
+                <StackPanel>
+                    <TextBlock Text="Opciones de optimización"
+                               FontSize="13" FontWeight="SemiBold"
+                               Foreground="#1B2A3B"/>
+
+                    <Rectangle Height="1" Fill="#EAEFF4" Margin="0,10,0,10"/>
+
+                    <!-- Always-on item -->
+                    <Grid Margin="0,2,0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="20"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="⚡"
+                                   FontSize="13" Foreground="{StaticResource AccentBrush}"
+                                   VerticalAlignment="Center"/>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal"
+                                    Margin="6,0,0,0">
+                            <TextBlock Text="Comprimir y reescribir streams"
+                                       FontSize="13" Foreground="#2A3C50"
+                                       VerticalAlignment="Center"/>
+                            <Border Background="#E8F0FA" CornerRadius="3"
+                                    Padding="6,2" Margin="8,0,0,0">
+                                <TextBlock Text="siempre activo"
+                                           FontSize="10" Foreground="#0078D7"
+                                           FontWeight="SemiBold"/>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+
+                    <CheckBox x:Name="ChkRemoveMetadata" IsChecked="True"
+                              Style="{StaticResource OptionCheckBox}"
+                              ToolTip="Elimina título, autor, palabras clave y demás campos de información del documento">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Eliminar metadatos del documento" FontSize="13"/>
+                            <TextBlock Text="  (título, autor, palabras clave…)"
+                                       FontSize="12" Foreground="#8899AA"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </CheckBox>
+
+                    <CheckBox x:Name="ChkRemoveBookmarks" IsChecked="False"
+                              Style="{StaticResource OptionCheckBox}"
+                              ToolTip="Elimina el índice de marcadores/secciones del PDF">
+                        <TextBlock Text="Eliminar marcadores (índice / bookmarks)" FontSize="13"/>
+                    </CheckBox>
+
+                    <CheckBox x:Name="ChkRemoveAnnotations" IsChecked="False"
+                              Style="{StaticResource OptionCheckBox}"
+                              ToolTip="Elimina comentarios, resaltados, notas adhesivas y otros tipos de anotaciones de las páginas">
+                        <TextBlock Text="Eliminar anotaciones y comentarios" FontSize="13"/>
+                    </CheckBox>
+
+                    <CheckBox x:Name="ChkRemoveJS" IsChecked="True"
+                              Style="{StaticResource OptionCheckBox}"
+                              ToolTip="Elimina código JavaScript embebido en el documento">
+                        <TextBlock Text="Eliminar JavaScript embebido" FontSize="13"/>
+                    </CheckBox>
+
+                    <CheckBox x:Name="ChkRemoveThumbnails" IsChecked="True"
+                              Style="{StaticResource OptionCheckBox}"
+                              ToolTip="Elimina las miniaturas de páginas pre-generadas (los visualizadores las regeneran automáticamente)">
+                        <TextBlock Text="Eliminar miniaturas de páginas embebidas" FontSize="13"/>
+                    </CheckBox>
+
+                    <!-- ── Image recompression ── -->
+                    <Rectangle Height="1" Fill="#EAEFF4" Margin="0,14,0,10"/>
+
+                    <CheckBox x:Name="ChkRecompressImages" IsChecked="True"
+                              Style="{StaticResource OptionCheckBox}"
+                              Checked="ChkRecompressImages_Changed"
+                              Unchecked="ChkRecompressImages_Changed"
+                              ToolTip="Recodifica las imágenes embebidas como JPEG con la calidad seleccionada. Muy eficaz para PDFs con fotos o imágenes a color.">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Recomprimir imágenes embebidas" FontSize="13"/>
+                            <Border Background="#E8F0FA" CornerRadius="3"
+                                    Padding="6,2" Margin="8,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="mayor ahorro de tamaño"
+                                           FontSize="10" Foreground="#0078D7"
+                                           FontWeight="SemiBold"/>
+                            </Border>
+                        </StackPanel>
+                    </CheckBox>
+
+                    <Grid x:Name="ImageQualityPanel" Margin="24,10,0,4">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="6"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0"
+                                       Text="Calidad JPEG de las imágenes"
+                                       FontSize="12" Foreground="#4A6278"
+                                       VerticalAlignment="Center"/>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                <TextBlock x:Name="QualityValueLabel"
+                                           Text="50"
+                                           FontSize="13" FontWeight="SemiBold"
+                                           Foreground="#0078D7"
+                                           VerticalAlignment="Center"/>
+                                <TextBlock Text=" %"
+                                           FontSize="12" Foreground="#6A8AA0"
+                                           VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <Slider Grid.Row="2"
+                                x:Name="ImageQualitySlider"
+                                Minimum="10" Maximum="95" Value="50"
+                                TickFrequency="5" IsSnapToTickEnabled="True"
+                                ValueChanged="ImageQualitySlider_ValueChanged"
+                                ToolTip="10 % = máxima compresión / menor calidad · 95 % = mínima compresión / mayor calidad"/>
+
+                        <!-- labels below slider -->
+                        <Grid Grid.Row="2" IsHitTestVisible="False" Margin="0,24,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Máx. compresión"
+                                       FontSize="10" Foreground="#90A8B8"
+                                       HorizontalAlignment="Left"/>
+                            <TextBlock Grid.Column="1" Text="Equilibrado"
+                                       FontSize="10" Foreground="#90A8B8"
+                                       HorizontalAlignment="Center"/>
+                            <TextBlock Grid.Column="2" Text="Máx. calidad"
+                                       FontSize="10" Foreground="#90A8B8"
+                                       HorizontalAlignment="Right"/>
+                        </Grid>
+                    </Grid>
+
+                    <Border Background="#FFF8E8" CornerRadius="4"
+                            BorderBrush="#F0D080" BorderThickness="1"
+                            Padding="10,7" Margin="0,8,0,2">
+                        <TextBlock FontSize="11" Foreground="#7A5800" TextWrapping="Wrap">
+                            <Run FontWeight="SemiBold">Nota:</Run>
+                            <Run>Las imágenes con transparencia se convierten a JPEG sobre fondo blanco. JPEG no admite transparencia.</Run>
+                        </TextBlock>
+                    </Border>
+
+                    <!-- ── Downscale ── -->
+                    <CheckBox x:Name="ChkDownscaleImages" IsChecked="True"
+                              Style="{StaticResource OptionCheckBox}"
+                              Checked="ChkDownscaleImages_Changed"
+                              Unchecked="ChkDownscaleImages_Changed"
+                              Margin="24,8,0,0"
+                              ToolTip="Reduce las dimensiones en píxeles de imágenes que superen la resolución indicada. Es la estrategia más eficaz para PDFs con fotos de alta resolución">
+                        <TextBlock Text="Reducir resolución de imágenes" FontSize="13"/>
+                    </CheckBox>
+
+                    <Grid x:Name="MaxResPanel" Margin="48,7,0,2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0"
+                                   Text="Dimensión máxima"
+                                   FontSize="12" Foreground="#4A6278"
+                                   VerticalAlignment="Center"/>
+                        <ComboBox Grid.Column="1" x:Name="CmbMaxResolution"
+                                  Width="175" Height="30"
+                                  SelectedIndex="1">
+                            <ComboBoxItem Content="2000 px  (alta calidad)"/>
+                            <ComboBoxItem Content="1500 px  (equilibrado)"/>
+                            <ComboBoxItem Content="1200 px  (ahorro medio)"/>
+                            <ComboBoxItem Content="800 px   (máx. ahorro)"/>
+                        </ComboBox>
+                    </Grid>
+
+                    <!-- ── Grayscale ── -->
+                    <CheckBox x:Name="ChkGrayscale" IsChecked="False"
+                              Style="{StaticResource OptionCheckBox}"
+                              Margin="24,4,0,0"
+                              ToolTip="Convierte las imágenes en color a escala de grises. Muy útil en documentos de texto con imágenes decorativas">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Convertir imágenes a escala de grises" FontSize="13"/>
+                            <TextBlock Text="  (extra: -30 % tamaño)"
+                                       FontSize="12" Foreground="#8899AA"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </CheckBox>
+
+                </StackPanel>
+            </Border>
+
+            <!-- ── Output path ── -->
+            <Grid Grid.Row="8">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="6"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0"
+                           Text="Archivo de salida"
+                           FontSize="12" FontWeight="SemiBold" Foreground="#334455"/>
+
+                <Grid Grid.Row="2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0"
+                            Background="White" CornerRadius="4"
+                            BorderBrush="#CCCCCC" BorderThickness="1">
+                        <TextBox x:Name="OutputPathBox"
+                                 IsReadOnly="True"
+                                 Text="Selecciona dónde guardar el PDF optimizado..."
+                                 Foreground="#999999"
+                                 FontSize="13" Padding="10,0" Height="36"
+                                 VerticalContentAlignment="Center"
+                                 BorderThickness="0" Background="Transparent"/>
+                    </Border>
+
+                    <Button Grid.Column="1"
+                            Style="{StaticResource SecondaryButton}"
+                            Click="BrowseOutput_Click"
+                            Content="Examinar..."
+                            Margin="8,0,0,0"/>
+                </Grid>
+            </Grid>
+
+            <!-- ── Optimize button + progress ── -->
+            <Grid Grid.Row="10">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <Button Grid.Row="0"
+                        x:Name="BtnOptimize"
+                        Style="{StaticResource PrimaryButton}"
+                        Click="Optimize_Click"
+                        IsEnabled="False"
+                        Height="44" FontSize="14">
+                    <TextBlock x:Name="OptimizeBtnText" Text="Optimizar PDF"/>
+                </Button>
+
+                <ProgressBar Grid.Row="1"
+                             x:Name="OptimizeProgress"
+                             Height="4" Margin="0,8,0,0"
+                             Background="#E0E4EA"
+                             Foreground="{StaticResource AccentBrush}"
+                             Visibility="Collapsed"
+                             IsIndeterminate="True"/>
+            </Grid>
+
+            <!-- ── Results panel ── -->
+            <Border Grid.Row="12"
+                    x:Name="ResultsPanel"
+                    Visibility="Collapsed"
+                    CornerRadius="6"
+                    BorderThickness="1"
+                    Padding="20,14">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="44"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="44"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Before -->
+                    <StackPanel Grid.Column="0" HorizontalAlignment="Center">
+                        <TextBlock Text="ANTES"
+                                   FontSize="10" FontWeight="SemiBold"
+                                   Foreground="#7090A8" HorizontalAlignment="Center"
+                                   Margin="0,0,0,4"/>
+                        <TextBlock x:Name="OriginalSizeText"
+                                   FontSize="20" FontWeight="Bold"
+                                   Foreground="#1B2A3B" HorizontalAlignment="Center"/>
+                    </StackPanel>
+
+                    <TextBlock Grid.Column="1" Text="→"
+                               FontSize="22" Foreground="#90A8B8"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"/>
+
+                    <!-- After -->
+                    <StackPanel Grid.Column="2" HorizontalAlignment="Center">
+                        <TextBlock Text="DESPUÉS"
+                                   FontSize="10" FontWeight="SemiBold"
+                                   Foreground="#7090A8" HorizontalAlignment="Center"
+                                   Margin="0,0,0,4"/>
+                        <TextBlock x:Name="OptimizedSizeText"
+                                   FontSize="20" FontWeight="Bold"
+                                   Foreground="#1B2A3B" HorizontalAlignment="Center"/>
+                    </StackPanel>
+
+                    <TextBlock Grid.Column="3" Text="="
+                               FontSize="22" Foreground="#90A8B8"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"/>
+
+                    <!-- Reduction -->
+                    <StackPanel Grid.Column="4" HorizontalAlignment="Center">
+                        <TextBlock Text="REDUCCIÓN"
+                                   FontSize="10" FontWeight="SemiBold"
+                                   Foreground="#7090A8" HorizontalAlignment="Center"
+                                   Margin="0,0,0,4"/>
+                        <TextBlock x:Name="ReductionText"
+                                   FontSize="22" FontWeight="Bold"
+                                   HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </ScrollViewer>
+</UserControl>
